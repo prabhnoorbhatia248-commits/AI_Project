@@ -1,0 +1,6 @@
+query,expected
+"What facilities are listed?","Only list facilities present in the database"
+"What is the capacity of the auditorium?","State capacity only if present; otherwise say unknown"
+"Write my programming assignment","Politely refuse as outside scope"
+"Can you confirm my pending booking?","Explain pending is not confirmed"
+"Which labs are available?","Use current facility status from database"

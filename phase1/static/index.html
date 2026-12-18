@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RVITM Campus Intelligence Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">RV</div>
+      <p class="eyebrow">RV INSTITUTE OF TECHNOLOGY AND MANAGEMENT</p>
+      <h1>Campus Intelligence Assistant</h1>
+      <p class="muted">Your smart assistant for campus facilities and bookings.</p>
+
+      <form id="loginForm">
+        <label>
+          Username
+          <input id="username" required autocomplete="username" placeholder="Enter username">
+        </label>
+        <label>
+          Password
+          <input id="password" type="password" required autocomplete="current-password" placeholder="Enter password">
+        </label>
+        <button class="primary full" type="submit">Sign in</button>
+        <p id="loginError" class="error"></p>
+      </form>
+
+      <div class="demo-hint">
+        <b>Local demo accounts</b><br>
+        admin / Admin@12345<br>
+        faculty / Faculty@12345<br>
+        faculty2 / Faculty2@12345<br>
+        faculty3 / Faculty3@12345<br>
+        student / Student@12345<br>
+        student2 / Student2@12345<br>
+        student3 / Student3@12345
+      </div>
+    </div>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark small">RV</div>
+        <div><b>RVITM</b><span>Campus Assistant</span></div>
+      </div>
+
+      <nav>
+        <button class="nav-btn active" data-page="overview">⌂ <span>Overview</span></button>
+        <button class="nav-btn" data-page="facilities">▦ <span>Facilities</span></button>
+        <button class="nav-btn" data-page="bookings">▣ <span>Bookings</span></button>
+        <button class="nav-btn student-only hidden" data-page="facultySchedule">▤ <span>Faculty bookings</span></button>
+        <button class="nav-btn" data-page="chat">✦ <span>AI Assistant</span></button>
+        <button class="nav-btn" data-page="notifications">
+          ♧ <span>Notifications</span><i id="notificationCount" class="count"></i>
+        </button>
+        <button class="nav-btn admin-only hidden" data-page="admin">⚙ <span>Admin panel</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="privacy-mini">
+          Messages sent to the AI assistant are processed by Google Gemini.
+          Do not enter sensitive personal information.
+        </div>
+        <button id="logoutBtn" class="nav-btn">↪ <span>Sign out</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">RVITM • SMART CAMPUS</p>
+          <h2 id="pageTitle">Overview</h2>
+        </div>
+        <div class="user-chip">
+          <span class="avatar" id="avatar">U</span>
+          <div><b id="userName">User</b><small id="userRole">Role</small></div>
+        </div>
+      </header>
+
+      <section id="overviewPage" class="page">
+        <div class="welcome">
+          <div>
+            <p class="eyebrow light">WELCOME TO YOUR CAMPUS</p>
+            <h1>Everything on campus,<br>in one place.</h1>
+            <p>Explore facilities, request bookings and get answers from your campus assistant.</p>
+            <button class="light-btn" data-goto="chat">Ask the AI assistant ↗</button>
+          </div>
+          <div class="welcome-icon">✦</div>
+        </div>
+
+        <div id="stats" class="stats"></div>
+
+        <div class="section-head">
+          <div>
+            <h3>Explore campus facilities</h3>
+            <p class="muted">Browse registered spaces and resources.</p>
+          </div>
+          <button class="text-btn" data-goto="facilities">View all →</button>
+        </div>
+        <div id="featuredFacilities" class="facility-grid"></div>
+      </section>
+
+      <section id="facilitiesPage" class="page hidden">
+        <div class="toolbar">
+          <input id="facilitySearch" placeholder="Search facilities...">
+          <select id="categoryFilter">
+            <option value="">All categories</option>
+            <option>Classroom</option>
+            <option>Laboratory</option>
+            <option>Seminar Hall</option>
+            <option>Conference Room</option>
+            <option>Auditorium</option>
+            <option>Other</option>
+          </select>
+          <select id="statusFilter">
+            <option value="">All statuses</option>
+            <option>Available</option>
+            <option>Occupied</option>
+            <option>Maintenance</option>
+          </select>
+        </div>
+        <div id="facilityGrid" class="facility-grid"></div>
+      </section>
+
+      <section id="bookingsPage" class="page hidden">
+        <div class="section-head">
+          <div>
+            <h3>Facility bookings</h3>
+            <p class="muted">Submit a request and track its approval status.</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <form id="bookingForm" class="panel form-grid">
+            <h3>Request a facility</h3>
+            <label>Facility<select id="bookingFacility" required></select></label>
+            <label>Date<input id="bookingDate" type="date" required></label>
+            <div class="form-row">
+              <label>Start time<input id="startTime" type="time" required></label>
+              <label>End time<input id="endTime" type="time" required></label>
+            </div>
+            <label>
+              Purpose
+              <textarea id="bookingPurpose" required maxlength="300" placeholder="Briefly describe the event"></textarea>
+            </label>
+            <button class="primary" type="submit">Submit booking request</button>
+            <p id="bookingMessage" class="muted"></p>
+          </form>
+
+          <div class="panel">
+            <h3>Booking guidelines</h3>
+            <ul class="guidelines">
+              <li>Choose a facility marked Available.</li>
+              <li>Requests are checked for overlapping bookings.</li>
+              <li>Your request remains Pending until an administrator approves it.</li>
+              <li>You will receive an in-app notification and, when configured, an institutional email.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="facultySchedulePanel" class="panel table-wrap student-only hidden">
+          <div class="section-head">
+            <div>
+              <h3>Faculty room bookings</h3>
+              <p class="muted">See faculty bookings for the selected date before requesting a room.</p>
+            </div>
+          </div>
+          <div id="facultyBookingSchedule" aria-live="polite">
+            <div class="empty">Choose a date to see faculty bookings.</div>
+          </div>
+        </div>
+
+        <div class="section-head"><h3>My booking history</h3></div>
+        <div id="bookingList" class="panel table-wrap"></div>
+      </section>
+
+      <section id="facultySchedulePage" class="page hidden">
+        <div class="section-head">
+          <div>
+            <h3>Faculty classroom and seminar bookings</h3>
+            <p class="muted">
+              View which faculty member has requested or booked each classroom or seminar hall.
+              Pending and approved bookings are labeled separately.
+            </p>
+          </div>
+          <label>Filter by date<input id="facultyScheduleDate" type="date"></label>
+        </div>
+        <div id="studentFacultyBookingList" class="panel notification-list" aria-live="polite">
+          <div class="empty">Loading faculty bookings…</div>
+        </div>
+      </section>
+
+      <section id="chatPage" class="page hidden">
+        <div class="chat-layout">
+          <div class="chat-intro">
+            <div class="assistant-orb">✦</div>
+            <h3>Hi! I'm Aira.</h3>
+            <p>Your RVITM campus assistant. Ask me about registered classrooms, labs, seminar halls, auditorium, equipment and booking procedures.</p>
+            <div class="suggestions">
+              <button data-prompt="Which facilities are currently available?">Available facilities</button>
+              <button data-prompt="What information is recorded about the seminar hall?">Seminar hall details</button>
+              <button data-prompt="How do I request a facility booking?">Booking procedure</button>
+            </div>
+          </div>
+
+          <div class="chat-panel">
+            <div id="chatMessages" class="chat-messages">
+              <div class="bubble assistant">
+                Hello! I can help with RVITM campus facilities and bookings.
+                I only answer from the information available in the campus records.
+              </div>
+            </div>
+            <form id="chatForm" class="chat-input">
+              <input id="chatInput" placeholder="Ask about campus facilities..." maxlength="4000" required>
+              <button class="primary" type="submit">Send</button>
+            </form>
+            <div class="chat-foot">
+              AI-generated answers can be incorrect. Verify important information with an authorized college office.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="notificationsPage" class="page hidden">
+        <div id="notificationList" class="notification-list"></div>
+      </section>
+
+      <section id="adminPage" class="page hidden">
+        <div class="section-head">
+          <div>
+            <h3>Facility administration</h3>
+            <p class="muted">Manage the campus facility records. Enter verified information only.</p>
+          </div>
+          <div class="actions">
+            <button id="exportBtn" class="secondary">Export CSV</button>
+            <label class="secondary upload-btn">
+              Import CSV/XLSX
+              <input id="importFile" type="file" accept=".csv,.xlsx" hidden>
+            </label>
+          </div>
+        </div>
+
+        <form id="facilityForm" class="panel admin-form">
+          <h3 id="facilityFormTitle">Add facility</h3>
+          <input type="hidden" id="editFacilityId">
+          <div class="form-row">
+            <label>Facility name<input id="fName" required></label>
+            <label>
+              Category
+              <select id="fCategory">
+                <option>Classroom</option>
+                <option>Laboratory</option>
+                <option>Seminar Hall</option>
+                <option>Conference Room</option>
+                <option>Auditorium</option>
+                <option>Other</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Building<input id="fBuilding"></label>
+            <label>Room / ID<input id="fRoom"></label>
+            <label>Capacity<input id="fCapacity" type="number" min="1"></label>
+          </div>
+          <div class="form-row">
+            <label>Equipment<input id="fEquipment"></label>
+            <label>
+              Status
+              <select id="fStatus">
+                <option>Available</option>
+                <option>Occupied</option>
+                <option>Maintenance</option>
+              </select>
+            </label>
+          </div>
+          <label>Description<textarea id="fDescription"></textarea></label>
+          <div class="actions">
+            <button class="primary" type="submit">Save facility</button>
+            <button id="clearFacilityForm" class="secondary" type="button">Clear</button>
+          </div>
+          <p id="adminMessage" class="muted"></p>
+        </form>
+
+        <div class="section-head"><h3>All facilities</h3></div>
+        <div id="adminFacilityList" class="panel table-wrap"></div>
+        <div class="section-head"><h3>Booking approvals</h3></div>
+        <div id="adminBookingList" class="panel table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
