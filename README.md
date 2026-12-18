@@ -29,4 +29,6 @@ python test_queries.py --proofs
 
 The Phase 2 chat UI includes **Show forward chaining**, **Show backward chaining**, and **Show proof by contradiction** buttons for demonstrating the inference engine. See `phase2/README.md` for supported questions and proof examples.
 
+The detailed Phase 2 technical report is included at `phase2/RVITM_Campus_Intelligence_Assistant_Phase2_Report.pdf`.
+
 Do not commit `.env`, virtual environments, or local databases.
