@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Facilities Assistant - Phase 2</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#17233a;background:#f3f6fb}
+body{max-width:850px;margin:5vh auto;padding:0 18px}
+main{background:white;border:1px solid #dce4f0;border-radius:18px;padding:24px;box-shadow:0 12px 35px #1c355012}
+h1{margin:0;font-size:1.55rem}
+.sub{color:#56657c;margin:4px 0 18px}
+#log{min-height:260px;max-height:52vh;overflow:auto;border:1px solid #e1e7f0;border-radius:12px;padding:14px}
+.msg{margin:8px 0;padding:10px 12px;border-radius:12px;white-space:pre-wrap}
+.user{margin-left:15%;background:#eaf0ff}
+.bot{margin-right:8%;background:#f0f3f7}
+.why{color:#52627a;font-size:.88rem;margin-top:6px}
+form{display:flex;gap:8px;margin-top:12px}
+input{flex:1;min-width:0;padding:12px;border:1px solid #cad5e4;border-radius:10px;font:inherit}
+button{padding:10px 18px;border:0;border-radius:10px;background:#3158d8;color:white;font:inherit;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.proof-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;color:#56657c;font-size:.88rem}
+.proof-tools button{padding:8px 12px;border:1px solid #c9d7f5;background:#eef3ff;color:#24408e;font-size:.88rem}
+.proof-tools button:hover:not(:disabled){background:#e3ebff}
+.note{color:#66748a;font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>Campus Facilities Assistant</h1>
+  <p class="sub">Phase 2 · Offline rules and verified facts · No AI API</p>
+  <section id="log" aria-live="polite" aria-label="Conversation"></section>
+  <form id="form">
+    <input id="message" autocomplete="off" placeholder="Ask about facilities or bookings" required>
+    <button id="send">Send</button>
+  </form>
+  <div class="proof-tools" role="group" aria-label="Proof demonstration">
+    <span>Proof demo:</span>
+    <button type="button" id="forward">Show forward chaining</button>
+    <button type="button" id="backward">Show backward chaining</button>
+    <button type="button" id="contradiction">Show proof by contradiction</button>
+  </div>
+  <p class="note">Ask a facility question first, then use the proof buttons. Answers must use verified facts and show the rules used.</p>
+</main>
+<script>
+const log = document.querySelector('#log');
+const form = document.querySelector('#form');
+const input = document.querySelector('#message');
+const sendButton = document.querySelector('#send');
+const forwardButton = document.querySelector('#forward');
+const backwardButton = document.querySelector('#backward');
+const contradictionButton = document.querySelector('#contradiction');
+const session = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+
+function add(text, who, explanation = []) {
+  const box = document.createElement('div');
+  box.className = 'msg ' + who;
+  const content = document.createElement('div');
+  content.textContent = text;
+  box.append(content);
+  if (explanation.length) {
+    const why = document.createElement('div');
+    why.className = 'why';
+    why.textContent = 'Why: ' + explanation.join(' ');
+    box.append(why);
+  }
+  log.append(box);
+  log.scrollTop = log.scrollHeight;
+}
+
+function setBusy(busy) {
+  sendButton.disabled = busy;
+  forwardButton.disabled = busy;
+  backwardButton.disabled = busy;
+  contradictionButton.disabled = busy;
+}
+
+async function sendMessage(message, displayText = message) {
+  const trimmed = message.trim();
+  if (!trimmed) return;
+  add(displayText, 'user');
+  input.value = '';
+  setBusy(true);
+  try {
+    const response = await fetch('/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: trimmed, session_id: session})
+    });
+    const data = await response.json();
+    add(data.answer || 'No answer returned.', 'bot', data.explanation || []);
+  } catch (_) {
+    add('Could not reach the local assistant. Check that app.py is running.', 'bot');
+  } finally {
+    setBusy(false);
+    input.focus();
+  }
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  sendMessage(input.value);
+});
+forwardButton.addEventListener('click', () => sendMessage('__forward__', 'Show forward chaining'));
+backwardButton.addEventListener('click', () => sendMessage('__backward__', 'Show backward chaining'));
+contradictionButton.addEventListener('click', () => sendMessage('__contradiction__', 'Show proof by contradiction'));
+add('Hello! Ask about facility listings, availability, details, capacity, or booking steps.', 'bot');
+</script>
+</body>
+</html>
